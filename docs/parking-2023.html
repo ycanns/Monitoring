@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>2023 불법주정차 신고 지도 · Parking and stopping reports</title>
+  <style>
+    body { margin: 0; background: #f4f7fa; color: #1b3544; font: 15px/1.5 system-ui, sans-serif; }
+    iframe, #status { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+    #status { display: grid; place-content: center; text-align: center; background: #f4f7fa; z-index: 2; }
+    #status strong { font-size: 1.15rem; }
+    #status p { margin: .8rem 1rem; }
+    a { color: #006a73; }
+    nav { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); display: flex;
+          padding: 3px; border-radius: 9px; background: white; box-shadow: 0 1px 6px #14253442; }
+    button { border: 0; border-radius: 6px; padding: 7px 12px; background: white; color: #173947;
+             cursor: pointer; font: 600 13px/1.4 system-ui,sans-serif; white-space: nowrap; }
+    button:hover { background: #edf3f6; }
+    button:focus-visible { outline: 2px solid #006a73; }
+    button + button { border-left: 1px solid #dfe7eb; }
+    [hidden] { display: none !important; }
+    @media(max-width: 430px) { button { padding: 7px; font-size: 12px; } }
+  </style>
+</head>
+<body>
+  <iframe id="map" title="2023년 1km 격자별 불법주정차 신고 건수 · 2023 parking and stopping reports per 1 km grid cell"></iframe>
+  <nav hidden aria-label="지도 범위 · Map extent">
+    <button id="capital" type="button">수도권 · <span lang="en">Seoul area</span></button>
+    <button id="country" type="button">전국 · <span lang="en">Korea</span></button>
+  </nav>
+  <div id="status">
+    <strong>2023 불법주정차 신고 지도</strong>
+    <span lang="en">Parking and stopping reports by 1 km grid cell</span>
+    <p role="status">원본 지도를 불러오고 있습니다. 약 83 MB<br><span lang="en">Loading the original map (about 83 MB)</span></p>
+    <a href="./PARK_ALL_2023_MAP.html">원본 지도 열기 · <span lang="en">Open original map</span></a>
+  </div>
+  <script>
+    const frame = document.querySelector('#map');
+    const statusPanel = document.querySelector('#status');
+    const original = statusPanel.querySelector('a').href;
+    frame.addEventListener('load', () => {
+      try {
+        const doc = frame.contentDocument;
+        if (doc?.URL === 'about:blank') return;
+        const map = frame.contentWindow.HTMLWidgets.find('.leaflet.html-widget').getMap();
+        const base = doc.querySelector('.leaflet-control-layers-base');
+        const layer = name => Array.from(base.querySelectorAll('label'))
+          .find(label => label.textContent.trim() === name);
+        const roads = layer('도로망지도')?.querySelector('input');
+        if (!roads) throw new Error('Street layer unavailable');
+
+        // Use the existing street layer. The old monochrome tiles require a CARTO key.
+        if (!roads.checked) roads.click();
+        if (!roads.checked) throw new Error('Street layer inactive');
+        // Leaflet rebuilds this menu when layers change. Keep its input list intact.
+        const hideUnavailable = () => {
+          const unavailable = layer('무색지도');
+          if (unavailable) unavailable.style.display = 'none';
+        };
+        hideUnavailable();
+        new MutationObserver(hideUnavailable).observe(base, {childList:true});
+        doc.querySelector('img[src*="north-arrow"]')?.closest('.leaflet-control')?.remove();
+        doc.querySelector('.leaflet-control-minimap-toggle-display:not(.minimized)')?.click();
+
+        const style = doc.createElement('style');
+        style.textContent = `
+          .leaflet-bottom.leaflet-left .legend { background: rgba(255,255,255,.96); }
+          @media (max-width: 600px), (max-height: 460px) {
+            .leaflet-control-scale, .leaflet-control-minimap { display: none; }
+            .leaflet-bottom.leaflet-left .legend { margin-bottom: 24px; font-size: 12px; line-height: 15px; }
+            .leaflet-bottom.leaflet-left .legend i { width: 15px; height: 15px; }
+          }`;
+        doc.head.append(style);
+
+        const capital = () => map.setView([37.495, 126.93], frame.clientWidth < 600 ? 9 : 10, {animate:false});
+        const country = () => map.fitBounds([[33.1,124.55],[38.65,132]], {animate:false, padding:[20,40]});
+        document.querySelector('#capital').onclick = capital;
+        document.querySelector('#country').onclick = country;
+        capital();
+        document.querySelector('nav').hidden = false;
+        statusPanel.hidden = true;
+      } catch (error) {
+        statusPanel.querySelector('p').textContent = '지도를 열 수 없습니다. 원본 링크를 이용해 주세요. · Please open the original map below.';
+        console.error(error);
+      }
+    });
+    frame.src = original;
+  </script>
+</body>
+</html>
