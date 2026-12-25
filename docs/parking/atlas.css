@@ -1,0 +1,87 @@
+* { box-sizing: border-box }
+:root { font: 16px/1.35 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", sans-serif; color:#102e40; background:#fff; font-variant-numeric:tabular-nums }
+body,h1,h2,ul,ol,fieldset { margin:0; padding:0 }
+button,summary,label { cursor:pointer; font:inherit; color:inherit; user-select:none; touch-action:manipulation }
+button,summary { background:white; border:1px solid #d1dfe7; border-radius:9px; padding:8px 14px; font-weight:650 }
+button:hover,summary:hover,details[open] summary { background:#eaf3f7 }
+:focus-visible { outline:3px solid #00a8c6; outline-offset:2px }
+main { display:grid; grid-template-rows:auto minmax(250px,1fr) auto auto; height:100vh; height:100dvh }
+header,nav,summary,label,#key>div,#years,#notes { display:flex; align-items:center }
+header { padding:14px 24px; justify-content:space-between; gap:8px; border-bottom:1px solid #d1dfe7; z-index:2 }
+h1 { font-size:clamp(21px,2.2vw,30px); letter-spacing:-.045em }
+nav { gap:6px; font-size:14px }
+details { position:relative }
+summary { gap:7px; list-style:none }
+summary::-webkit-details-marker { display:none }
+fieldset { position:absolute; right:0; top:calc(100% + 8px); min-width:200px; padding:9px; background:white; border:1px solid #d1dfe7; border-radius:12px; box-shadow:0 4px 18px #102e402b; max-height:68vh; overflow:auto }
+hr { border:0; border-top:1px solid #d1dfe7 }
+label { gap:8px; padding:8px 6px; white-space:nowrap }
+input { width:17px; height:17px; accent-color:#126275 }
+#language { background:#102e40; color:white }
+#stage { position:relative; isolation:isolate }
+#map,#status { position:absolute; inset:0; background:#e8eff1; z-index:0 }
+#map .streets { filter:saturate(.47) brightness(1.02) }
+#map .district { text-align:center; color:#122734; font-weight:700; font-size:13px; text-shadow:0 0 2px white,0 0 4px white,0 0 6px white; white-space:nowrap }
+#map .leaflet-control-zoom { border:0; border-radius:8px; overflow:hidden; box-shadow:0 1px 7px #102e4036 }
+#map .leaflet-control-zoom a { width:36px; height:36px; line-height:36px; color:#102e40 }
+#status { text-align:center; padding:65px 12px }
+#compare { position:absolute; bottom:30px; width:min(345px,96%); left:50%; transform:translateX(-50%); border-radius:13px; padding:13px 12px 11px; background:white; box-shadow:0 3px 19px #0b2c4450; font-size:14px }
+#compare.above { top:12px; bottom:auto }
+#compare strong { padding-left:6px }
+#close { border:0; position:absolute; top:3px; right:6px; padding:2px 9px; font-size:23px }
+#values { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:10px }
+#values div { text-align:center; border:2px solid transparent; border-radius:7px; padding:6px 1px; background:#f1f5f9; font-weight:550; font-size:13px }
+#values .active { border-color:#16677f; background:#e3f5fc }
+#values b { display:block; font-size:15px; margin-top:4px }
+#values i { display:inline-block; width:12px; height:12px; margin-right:5px; border-radius:3px; border:1px solid #102e4022; vertical-align:-1px }
+#key { padding:12px clamp(14px,3vw,38px) 13px; width:100%; max-width:1100px; margin:auto }
+#key>div { justify-content:space-between; gap:5px; margin-bottom:7px; font-weight:650; color:#416174; font-size:14px }
+h2 { font-size:16px; color:#102e40 }
+#colors { display:grid; grid-template-columns:repeat(8,1fr); list-style:none; font-size:clamp(14px,1.6vw,18px); font-weight:650; text-align:center; white-space:nowrap }
+#colors li::before { display:block; content:""; height:15px; margin-bottom:5px; background:var(--paint); border:1px solid #102e4009 }
+#colors li:first-child::before { border-radius:5px 0 0 5px }
+#colors li:last-child::before { border-radius:0 5px 5px 0 }
+#timeline { background:#102f41; color:white; padding:13px 12px 14px }
+#years { margin:auto; justify-content:center; gap:clamp(8px,2.5vw,34px) }
+#years button { background:transparent; font-size:clamp(20px,2.5vw,30px); color:#c4d9e4; border:1px solid #5c7b8c; line-height:1.2; padding:7px 25px; font-weight:750 }
+#years button:hover { background:#21485c }
+#years [aria-pressed=true][data-year] { color:#152f40; background:#ffd371; border-color:#ffd371 }
+#years #play { display:grid; place-items:center; min-width:40px; height:40px; padding:0; border-radius:50%; color:white }
+#notes { margin-top:11px; gap:5px 24px; flex-wrap:wrap; justify-content:center; color:#deebf2; font-size:14px; list-style:none }
+#notes li::before { content:"•"; margin-right:6px; color:#88bacf }
+@media (max-width:740px) {
+  header { padding:9px 12px; flex-direction:column }
+  nav { font-size:13px }
+  nav button,summary { padding:8px 10px }
+  #notes { font-size:12px; display:block; width:fit-content; margin:8px auto 0 }
+  #timeline { padding:11px 8px }
+  #years button { padding:8px 12px }
+  #key { padding:9px 12px }
+  #key>div { font-size:12px }
+  h2 { font-size:14px }
+  #colors { grid-template-columns:repeat(4,1fr); row-gap:6px; font-size:13px }
+  #colors li::before { height:10px; margin-bottom:2px }
+  #colors li:nth-child(4n+1)::before { border-radius:4px 0 0 4px }
+  #colors li:nth-child(4n)::before { border-radius:0 4px 4px 0 }
+}
+@media (max-width:380px) {
+  nav button,summary { padding:8px }
+  #years button { padding:8px }
+  #key>div,h2 { font-size:11px; letter-spacing:-.02em }
+  #notes { font-size:11px }
+}
+@media (max-height:560px) and (orientation:landscape) {
+  header { padding:5px 10px; flex-direction:row }
+  h1 { font-size:16px }
+  nav { font-size:12px }
+  nav button,summary { padding:5px 8px }
+  main { grid-template-rows:auto minmax(190px,1fr) auto auto }
+  #key,#timeline { padding:6px 10px }
+  #key>div,h2 { font-size:12px; margin-bottom:2px }
+  #colors { grid-template-columns:repeat(8,1fr); font-size:11px }
+  #colors li:nth-child(4)::before,#colors li:nth-child(5)::before { border-radius:0 }
+  #colors li::before { height:8px; margin-bottom:2px }
+  #years button { font-size:16px; padding:6px 15px }
+  #years #play { min-width:32px; height:32px }
+  #notes { font-size:10px; display:flex; margin-top:5px }
+}

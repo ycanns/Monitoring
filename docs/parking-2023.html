@@ -2,89 +2,66 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>2023 불법주정차 신고 지도 · Parking and stopping reports</title>
-  <style>
-    body { margin: 0; background: #f4f7fa; color: #1b3544; font: 15px/1.5 system-ui, sans-serif; }
-    iframe, #status { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
-    #status { display: grid; place-content: center; text-align: center; background: #f4f7fa; z-index: 2; }
-    #status strong { font-size: 1.15rem; }
-    #status p { margin: .8rem 1rem; }
-    a { color: #006a73; }
-    nav { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); display: flex;
-          padding: 3px; border-radius: 9px; background: white; box-shadow: 0 1px 6px #14253442; }
-    button { border: 0; border-radius: 6px; padding: 7px 12px; background: white; color: #173947;
-             cursor: pointer; font: 600 13px/1.4 system-ui,sans-serif; white-space: nowrap; }
-    button:hover { background: #edf3f6; }
-    button:focus-visible { outline: 2px solid #006a73; }
-    button + button { border-left: 1px solid #dfe7eb; }
-    [hidden] { display: none !important; }
-    @media(max-width: 430px) { button { padding: 7px; font-size: 12px; } }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>불법주정차 신고 분포 2021–2023 · Illegal parking and stopping reports</title>
+  <meta name="description" content="1 km 격자별 불법주정차 신고 건수 비교 · Compare annual parking and stopping reports on a common scale, 2021–2023.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="./parking/atlas.css">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="./parking/grid.js"></script>
+  <script defer src="./parking/borders.js"></script>
+  <script defer src="./parking/atlas.js"></script>
 </head>
 <body>
-  <iframe id="map" title="2023년 1km 격자별 불법주정차 신고 건수 · 2023 parking and stopping reports per 1 km grid cell"></iframe>
-  <nav hidden aria-label="지도 범위 · Map extent">
-    <button id="capital" type="button">수도권 · <span lang="en">Seoul area</span></button>
-    <button id="country" type="button">전국 · <span lang="en">Korea</span></button>
-  </nav>
-  <div id="status">
-    <strong>2023 불법주정차 신고 지도</strong>
-    <span lang="en">Parking and stopping reports by 1 km grid cell</span>
-    <p role="status">원본 지도를 불러오고 있습니다. 약 83 MB<br><span lang="en">Loading the original map (about 83 MB)</span></p>
-    <a href="./PARK_ALL_2023_MAP.html">원본 지도 열기 · <span lang="en">Open original map</span></a>
-  </div>
-  <script>
-    const frame = document.querySelector('#map');
-    const statusPanel = document.querySelector('#status');
-    const original = statusPanel.querySelector('a').href;
-    frame.addEventListener('load', () => {
-      try {
-        const doc = frame.contentDocument;
-        if (doc?.URL === 'about:blank') return;
-        const map = frame.contentWindow.HTMLWidgets.find('.leaflet.html-widget').getMap();
-        const base = doc.querySelector('.leaflet-control-layers-base');
-        const layer = name => Array.from(base.querySelectorAll('label'))
-          .find(label => label.textContent.trim() === name);
-        const roads = layer('도로망지도')?.querySelector('input');
-        if (!roads) throw new Error('Street layer unavailable');
-
-        // Use the existing street layer. The old monochrome tiles require a CARTO key.
-        if (!roads.checked) roads.click();
-        if (!roads.checked) throw new Error('Street layer inactive');
-        // Leaflet rebuilds this menu when layers change. Keep its input list intact.
-        const hideUnavailable = () => {
-          const unavailable = layer('무색지도');
-          if (unavailable) unavailable.style.display = 'none';
-        };
-        hideUnavailable();
-        new MutationObserver(hideUnavailable).observe(base, {childList:true});
-        doc.querySelector('img[src*="north-arrow"]')?.closest('.leaflet-control')?.remove();
-        doc.querySelector('.leaflet-control-minimap-toggle-display:not(.minimized)')?.click();
-
-        const style = doc.createElement('style');
-        style.textContent = `
-          .leaflet-bottom.leaflet-left .legend { background: rgba(255,255,255,.96); }
-          @media (max-width: 600px), (max-height: 460px) {
-            .leaflet-control-scale, .leaflet-control-minimap { display: none; }
-            .leaflet-bottom.leaflet-left .legend { margin-bottom: 24px; font-size: 12px; line-height: 15px; }
-            .leaflet-bottom.leaflet-left .legend i { width: 15px; height: 15px; }
-          }`;
-        doc.head.append(style);
-
-        const capital = () => map.setView([37.495, 126.93], frame.clientWidth < 600 ? 9 : 10, {animate:false});
-        const country = () => map.fitBounds([[33.1,124.55],[38.65,132]], {animate:false, padding:[20,40]});
-        document.querySelector('#capital').onclick = capital;
-        document.querySelector('#country').onclick = country;
-        capital();
-        document.querySelector('nav').hidden = false;
-        statusPanel.hidden = true;
-      } catch (error) {
-        statusPanel.querySelector('p').textContent = '지도를 열 수 없습니다. 원본 링크를 이용해 주세요. · Please open the original map below.';
-        console.error(error);
-      }
-    });
-    frame.src = original;
-  </script>
+<main>
+  <header>
+    <h1 data-label="title">불법주정차 신고 분포</h1>
+    <nav>
+      <button id="capital" data-label="capital">수도권</button>
+      <button id="country" data-label="country">전국</button>
+      <details id="layers">
+        <summary><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M1 6L10 1L19 6L10 11Z M1 10L10 15L19 10 M1 14L10 19L19 14"/></svg><span data-label="layers">지도 설정</span></summary>
+        <fieldset>
+          <label><input type="radio" name="base" value="streets" checked><span data-label="roads">도로</span></label>
+          <label><input type="radio" name="base" value="satellite"><span data-label="sat">위성</span></label>
+          <hr>
+          <label><input type="checkbox" name="reports" checked><span data-label="reports">신고 격자</span></label>
+          <label><input type="checkbox" name="provinces" checked><span data-label="province">시도 경계</span></label>
+          <label><input type="checkbox" name="counties" checked><span data-label="county">시군구 경계</span></label>
+          <label><input type="checkbox" name="names"><span data-label="names">시군구 이름</span></label>
+        </fieldset>
+      </details>
+      <button id="language" lang="en">EN</button>
+    </nav>
+  </header>
+  <section id="stage">
+    <div id="map" role="region" aria-label="불법주정차 신고 지도"></div>
+    <div id="status" role="status">
+      <p>지도 불러오는 중 · Loading map…</p>
+      <a href="./PARK_ALL_2023_MAP.html">원본 지도 열기 · Open original map</a>
+    </div>
+    <aside id="compare" hidden>
+      <button id="close">×</button>
+      <strong data-label="picked">선택한 격자 · 연간 신고 건수</strong>
+      <div id="values" aria-live="polite"></div>
+    </aside>
+  </section>
+  <section id="key">
+    <div><h2 data-label="scale">1 km 격자당 연간 신고 건수</h2><span data-label="common">3개 연도 공통 범례</span></div>
+    <ol id="colors"></ol>
+  </section>
+  <section id="timeline">
+    <div id="years" role="group" aria-label="연도 선택">
+      <button data-year="2021">2021</button>
+      <button data-year="2022">2022</button>
+      <button data-year="2023">2023</button>
+      <button id="play" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 2L18 10L5 18Z"/></svg></button>
+    </div>
+    <ul id="notes">
+      <li data-label="tip">격자를 누르면 세 해의 구간을 함께 볼 수 있습니다.</li>
+      <li data-label="missing">미표시 격자는 0건으로 간주하지 않습니다.</li>
+    </ul>
+  </section>
+</main>
 </body>
 </html>
